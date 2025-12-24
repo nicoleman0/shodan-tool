@@ -53,8 +53,17 @@ def search(query: str, limit: int, fields: str, output: str):
     if not client.validate_key():
         console.print("[red]Invalid API key. Run init first or check .env[/red]")
         raise SystemExit(1)
-
-    matches = client.search(query, limit=limit)
+    try:
+        matches = client.search(query, limit=limit)
+    except RuntimeError as e:
+        msg = str(e)
+        if "403" in msg or "Access denied" in msg:
+            console.print("[red]Access denied[/red]: Your plan may not permit host search.\n"
+                          "- Ensure your Shodan account has API access for searches.\n"
+                          "- Try a smaller query or check remaining query credits with 'status'.")
+        else:
+            console.print(f"[red]Search failed:[/red] {msg}")
+        raise SystemExit(1)
     field_list = [f.strip() for f in fields.split(",") if f.strip()] or None
     selected = _select_fields(matches, field_list)
 
@@ -75,6 +84,24 @@ def search(query: str, limit: int, fields: str, output: str):
             console.print(table)
         else:
             console.print_json(data=selected)
+
+
+@cli.command()
+def status():
+    """Show Shodan API info: plan limits and credits."""
+    try:
+        client = ShodanClient()
+    except ValueError as e:
+        console.print(f"[red]{e}[/red]")
+        raise SystemExit(1)
+
+    try:
+        info = client.info()
+    except RuntimeError as e:
+        console.print(f"[red]Failed to retrieve API info:[/red] {e}")
+        raise SystemExit(1)
+
+    console.print_json(data=info)
 
 
 @cli.group()
@@ -119,7 +146,17 @@ def presets_run(name: str, limit: int, fields: str, output: str):
         console.print("[red]Invalid API key. Run init first or check .env[/red]")
         raise SystemExit(1)
 
-    matches = client.search(query, limit=limit)
+    try:
+        matches = client.search(query, limit=limit)
+    except RuntimeError as e:
+        msg = str(e)
+        if "403" in msg or "Access denied" in msg:
+            console.print("[red]Access denied[/red]: Your plan may not permit host search.\n"
+                          "- Ensure your Shodan account has API access for searches.\n"
+                          "- Try a smaller query or check remaining query credits with 'status'.")
+        else:
+            console.print(f"[red]Search failed:[/red] {msg}")
+        raise SystemExit(1)
     field_list = [f.strip() for f in fields.split(",") if f.strip()] or None
     selected = _select_fields(matches, field_list)
 

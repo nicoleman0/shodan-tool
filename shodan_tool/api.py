@@ -51,3 +51,10 @@ class ShodanClient:
             return True
         except shodan.APIError:
             return False
+
+    def info(self) -> Dict:
+        """Return API info such as query credits and plan limits."""
+        try:
+            return self.client.info()
+        except shodan.APIError as e:
+            raise RuntimeError(f"Failed to retrieve API info: {e}")

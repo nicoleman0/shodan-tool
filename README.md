@@ -43,3 +43,18 @@ python -m shodan_tool.cli presets run exposed_elasticsearch --limit 25 --output 
 ## Notes
 - Be mindful of your Shodan API plan limits.
 - The `fields` option filters output keys client-side for readability.
+
+## Troubleshooting
+- 403 Forbidden on search: Your account may not have access to the host search API or you may be out of query credits. Run:
+
+```bash
+python -m shodan_tool.cli status
+```
+
+This prints API info (credits/limits). Upgrade your Shodan plan if required.
+
+- macOS OpenSSL warning (urllib3): You may see a LibreSSL warning; it’s informational and searches still work. To suppress temporarily:
+
+```bash
+export PYTHONWARNINGS="ignore::urllib3.exceptions.NotOpenSSLWarning"
+```
