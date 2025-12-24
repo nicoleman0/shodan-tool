@@ -1,0 +1,16 @@
+presets:
+  - name: exposed_elasticsearch
+    description: Open Elasticsearch nodes (no auth)
+    query: product:"Elasticsearch" port:9200
+  - name: open_rdp
+    description: Hosts with RDP exposed on default port
+    query: port:3389 product:"Remote Desktop"
+  - name: mongodb_no_auth
+    description: MongoDB instances potentially without authentication
+    query: product:"MongoDB" -authentication port:27017
+  - name: kubernetes_api_open
+    description: Kubernetes API servers potentially exposed
+    query: product:"Kubernetes" port:6443
+  - name: ftp_anonymous
+    description: FTP servers allowing anonymous login
+    query: "port:21 Anonymous user logged in"
